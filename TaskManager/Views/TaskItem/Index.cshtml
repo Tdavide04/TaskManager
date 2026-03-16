@@ -1,0 +1,76 @@
+﻿@model IEnumerable<TaskManager.Models.TaskItem>
+
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>My Tasks</h2>
+        <a asp-action="Create" class="btn btn-primary">+ New Task</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No tasks yet. Create your first one!</div>
+    }
+    else
+    {
+        <table class="table table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Due Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    <tr>
+                        <td>@task.Title</td>
+                        <td>@(task.Category?.Name ?? "-")</td>
+                        <td>
+                            <span class="badge @GetStatusBadge(task.Status)">
+                                @task.Status
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge @GetPriorityBadge(task.Priority)">
+                                @task.Priority
+                            </span>
+                        </td>
+                        <td>@(task.DueDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@functions {
+    string GetStatusBadge(TaskManager.Models.TaskItemStatus status) => status switch
+    {
+        TaskManager.Models.TaskItemStatus.Todo => "bg-secondary",
+        TaskManager.Models.TaskItemStatus.InProgress => "bg-primary",
+        TaskManager.Models.TaskItemStatus.Completed => "bg-success",
+        TaskManager.Models.TaskItemStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    string GetPriorityBadge(TaskManager.Models.TaskItemPriority priority) => priority switch
+    {
+        TaskManager.Models.TaskItemPriority.Low => "bg-success",
+        TaskManager.Models.TaskItemPriority.Medium => "bg-warning text-dark",
+        TaskManager.Models.TaskItemPriority.High => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
